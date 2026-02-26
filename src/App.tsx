@@ -39,6 +39,19 @@ export default function App() {
     setData((prev) => ({ ...prev, questions: newQuestions }));
   };
 
+  const addQuestion = () => {
+    setData((prev) => ({
+      ...prev,
+      questions: [...prev.questions, ''],
+    }));
+  };
+
+  const removeQuestion = (index: number) => {
+    if (data.questions.length <= 1) return;
+    const newQuestions = data.questions.filter((_, i) => i !== index);
+    setData((prev) => ({ ...prev, questions: newQuestions }));
+  };
+
   const downloadPDF = async () => {
     if (!previewRef.current) return;
     setIsGenerating(true);
@@ -49,7 +62,7 @@ export default function App() {
         useCORS: true,
         logging: false,
       });
-      
+
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF({
         orientation: 'portrait',
@@ -63,7 +76,7 @@ export default function App() {
 
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`Exam_Paper_${data.subject || 'Document'}.pdf`);
-      
+
       // Reset form after download
       setData({
         programme: '',
@@ -96,11 +109,10 @@ export default function App() {
           <button
             onClick={downloadPDF}
             disabled={isGenerating}
-            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-all duration-200 ${
-              !isGenerating
+            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-all duration-200 ${!isGenerating
                 ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md hover:shadow-lg active:scale-95'
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            }`}
+              }`}
           >
             {isGenerating ? (
               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -120,7 +132,7 @@ export default function App() {
               <span className="w-1.5 h-6 bg-indigo-600 rounded-full" />
               Document Details
             </h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Programme</label>
@@ -178,14 +190,34 @@ export default function App() {
           </div>
 
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-black/5">
-            <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-              <span className="w-1.5 h-6 bg-indigo-600 rounded-full" />
-              Questions
-            </h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold flex items-center gap-2">
+                <span className="w-1.5 h-6 bg-indigo-600 rounded-full" />
+                Questions
+              </h2>
+              <button
+                onClick={addQuestion}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors active:scale-95"
+              >
+                <Plus size={16} />
+                Add Question
+              </button>
+            </div>
             <div className="space-y-4">
               {data.questions.map((question, index) => (
-                <div key={index} className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Question {index + 1}</label>
+                <div key={index} className="space-y-1.5 relative group">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Question {index + 1}</label>
+                    {data.questions.length > 1 && (
+                      <button
+                        onClick={() => removeQuestion(index)}
+                        className="text-gray-400 hover:text-red-500 transition-colors"
+                        title="Remove Question"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                  </div>
                   <textarea
                     value={question}
                     onChange={(e) => handleQuestionChange(index, e.target.value)}
@@ -209,13 +241,13 @@ export default function App() {
                 <span>A4 Format</span>
               </div>
             </div>
-            
+
             <div className="bg-white shadow-2xl rounded-sm overflow-hidden border border-gray-200">
-              <div 
+              <div
                 ref={previewRef}
                 className="w-full aspect-[1/1.4142] p-[10%] font-serif"
-                style={{ 
-                  fontSize: '12pt', 
+                style={{
+                  fontSize: '12pt',
                   lineHeight: '1.5',
                   backgroundColor: '#ffffff',
                   color: '#000000'
@@ -247,7 +279,7 @@ export default function App() {
                 {/* Instructions */}
                 <div className="mb-8">
                   <p className="font-bold text-left mb-6">निम्नलिखित तीन प्रश्नों में से किन्हीं दो प्रश्नों के उत्तर लिखिए।</p>
-                  
+
                   {/* Questions List */}
                   <div className="space-y-6">
                     {data.questions.map((q, i) => (
